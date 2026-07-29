@@ -46,6 +46,7 @@ function App() {
           <Routes>
             <Route path="/" element={<BoardList />} />
             <Route path="/board/:id" element={<BoardDetail />} />
+            <Route path="*" element={<p className="text-stone-500">Page not found. <a href="/" className="text-green-800 underline">Go home</a></p>} />
           </Routes>
         ) : showSignup ? (
           <Signup onSignup={setUser} switchToLogin={() => setShowSignup(false)} />

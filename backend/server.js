@@ -17,18 +17,33 @@ const io = new Server(server, {
   cors: { origin: '*' },
 });
 
-// Make io accessible in our route files
 app.set('io', io);
+
+// Track who's in each board room: { boardId: { socketId: userName } }
+const boardPresence = {};
 
 io.on('connection', (socket) => {
   console.log('A user connected:', socket.id);
 
-  socket.on('join-board', (boardId) => {
+  socket.on('join-board', ({ boardId, userName }) => {
     socket.join(`board-${boardId}`);
-    console.log(`Socket ${socket.id} joined board-${boardId}`);
+    socket.data.boardId = boardId;
+    socket.data.userName = userName;
+
+    if (!boardPresence[boardId]) boardPresence[boardId] = {};
+    boardPresence[boardId][socket.id] = userName;
+
+    const uniqueNames = [...new Set(Object.values(boardPresence[boardId]))];
+    io.to(`board-${boardId}`).emit('presence-update', uniqueNames);
   });
 
   socket.on('disconnect', () => {
+    const { boardId } = socket.data;
+    if (boardId && boardPresence[boardId]) {
+      delete boardPresence[boardId][socket.id];
+      const uniqueNames = [...new Set(Object.values(boardPresence[boardId]))];
+      io.to(`board-${boardId}`).emit('presence-update', uniqueNames);
+    }
     console.log('User disconnected:', socket.id);
   });
 });
