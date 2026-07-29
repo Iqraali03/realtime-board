@@ -69,3 +69,6 @@ const PORT = 5000;
 server.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
+const commentRoutes = require('./routes/comments');
+app.use('/api/comments', commentRoutes);

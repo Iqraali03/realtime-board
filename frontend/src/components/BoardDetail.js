@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import socket from '../socket';
+import CardModal from './CardModal';
 
 function BoardDetail() {
   const { id } = useParams();
@@ -15,6 +16,7 @@ function BoardDetail() {
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteMessage, setInviteMessage] = useState('');
+  const [selectedCard, setSelectedCard] = useState(null);
 
   useEffect(() => {
     fetchBoard();
@@ -93,10 +95,8 @@ function BoardDetail() {
   const handleDragEnd = async (result) => {
     const { destination, source, draggableId } = result;
 
-    // Dropped outside any valid column
     if (!destination) return;
 
-    // Dropped in the exact same spot it started
     if (
       destination.droppableId === source.droppableId &&
       destination.index === source.index
@@ -107,14 +107,12 @@ function BoardDetail() {
     const cardId = parseInt(draggableId);
     const newColumnId = parseInt(destination.droppableId);
 
-    // Optimistically update local state immediately, so the drag feels instant
     setCards((prev) =>
       prev.map((c) =>
         c.id === cardId ? { ...c, column_id: newColumnId, position: destination.index } : c
       )
     );
 
-    // Then tell the backend, which will broadcast to other users
     const token = localStorage.getItem('token');
     try {
       await axios.put(
@@ -124,26 +122,26 @@ function BoardDetail() {
       );
     } catch (err) {
       console.error('Failed to move card');
-      fetchBoard(); // revert to server truth if the move failed
+      fetchBoard();
     }
   };
 
   const handleInvite = async (e) => {
-  e.preventDefault();
-  setInviteMessage('');
-  const token = localStorage.getItem('token');
-  try {
-    await axios.post(
-      `${process.env.REACT_APP_API_URL}/api/boards/${id}/invite`,
-      { email: inviteEmail },
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-    setInviteMessage(`Invited ${inviteEmail} successfully!`);
-    setInviteEmail('');
-  } catch (err) {
-    setInviteMessage(err.response?.data?.error || 'Failed to invite');
-  }
-};
+    e.preventDefault();
+    setInviteMessage('');
+    const token = localStorage.getItem('token');
+    try {
+      await axios.post(
+        `${process.env.REACT_APP_API_URL}/api/boards/${id}/invite`,
+        { email: inviteEmail },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setInviteMessage(`Invited ${inviteEmail} successfully!`);
+      setInviteEmail('');
+    } catch (err) {
+      setInviteMessage(err.response?.data?.error || 'Failed to invite');
+    }
+  };
 
   if (loading) return <p className="text-stone-600">Loading board...</p>;
 
@@ -151,18 +149,18 @@ function BoardDetail() {
     <div>
       <h2 className="text-xl font-semibold text-stone-800 mb-6">{board?.name}</h2>
 
-       <div className="flex items-center gap-2 mb-4">
+      <div className="flex items-center gap-2 mb-4">
         <span className="text-xs text-stone-500">Online:</span>
-         {onlineUsers.map((name, i) => (
-            <span
-              key={i}
-              className="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full"
-             >
-             {name}
-            </span>
-          ))}
+        {onlineUsers.map((name, i) => (
+          <span
+            key={i}
+            className="bg-green-100 text-green-800 text-xs font-medium px-2 py-1 rounded-full"
+          >
+            {name}
+          </span>
+        ))}
       </div>
-       
+
       <form onSubmit={handleInvite} className="flex gap-2 mb-6">
         <input
           type="email"
@@ -171,16 +169,16 @@ function BoardDetail() {
           placeholder="Invite by email"
           required
           className="flex-1 max-w-xs border border-stone-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-green-700"
-          />
-              <button
-                type="submit"
-                className="bg-green-800 hover:bg-green-900 text-white text-sm font-medium px-4 py-2 rounded-md transition"
-                >
-                 Invite
-              </button>
-          </form>
-          {inviteMessage && (
-       <p className="text-sm text-stone-600 mb-4">{inviteMessage}</p>
+        />
+        <button
+          type="submit"
+          className="bg-green-800 hover:bg-green-900 text-white text-sm font-medium px-4 py-2 rounded-md transition"
+        >
+          Invite
+        </button>
+      </form>
+      {inviteMessage && (
+        <p className="text-sm text-stone-600 mb-4">{inviteMessage}</p>
       )}
 
       <DragDropContext onDragEnd={handleDragEnd}>
@@ -214,7 +212,12 @@ function BoardDetail() {
                                 snapshot.isDragging ? 'shadow-lg' : ''
                               }`}
                             >
-                              <span className="text-sm text-stone-800">{card.title}</span>
+                              <span
+                                className="text-sm text-stone-800 cursor-pointer flex-1"
+                                onClick={() => setSelectedCard(card)}
+                              >
+                                {card.title}
+                              </span>
                               <button
                                 onClick={() => handleDeleteCard(card.id)}
                                 className="text-red-700 hover:text-red-900 text-xs font-medium"
@@ -267,6 +270,10 @@ function BoardDetail() {
           ))}
         </div>
       </DragDropContext>
+
+      {selectedCard && (
+        <CardModal card={selectedCard} onClose={() => setSelectedCard(null)} />
+      )}
     </div>
   );
 }
