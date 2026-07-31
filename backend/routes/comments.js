@@ -96,7 +96,10 @@ router.delete('/:id', async (req, res) => {
     await pool.query('DELETE FROM comments WHERE id = $1', [id]);
 
     const io = req.app.get('io');
-    io.to(`board-${comment.rows[0].board_id}`).emit('comment-deleted', { id: parseInt(id) });
+    io.to(`board-${comment.rows[0].board_id}`).emit('comment-deleted', {
+     id: parseInt(id),
+     card_id: comment.rows[0].card_id,
+    });
 
     res.json({ success: true, message: 'Comment deleted' });
   } catch (err) {

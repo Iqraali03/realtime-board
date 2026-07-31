@@ -71,13 +71,20 @@ function CardModal({ card, onClose }) {
   const currentUserId = JSON.parse(localStorage.getItem('user'))?.id;
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-lg w-full max-h-[80vh] flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-stone-200">
-          <h3 className="font-semibold text-stone-800">{card.title}</h3>
+    <div className="fixed inset-0 bg-[#2C3E3A]/40 flex items-center justify-center z-50 p-4">
+      <div
+        className="rounded-2xl max-w-lg w-full max-h-[80vh] flex flex-col shadow-xl"
+        style={{
+          backgroundColor: '#FBF4E8',
+          backgroundImage: 'radial-gradient(#DDCBA8 1px, transparent 1px)',
+          backgroundSize: '16px 16px',
+        }}
+      >
+        <div className="flex items-center justify-between p-4 border-b border-[#E4D3B0]">
+          <h3 className="font-serif text-lg text-clay-700">{card.title}</h3>
           <button
             onClick={onClose}
-            className="text-stone-400 hover:text-stone-600 text-xl leading-none"
+            className="w-7 h-7 rounded-full bg-[#FFFDF8] hover:bg-clay-100 text-[#8A7860] flex items-center justify-center text-lg leading-none transition"
           >
             &times;
           </button>
@@ -85,42 +92,48 @@ function CardModal({ card, onClose }) {
 
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {loading ? (
-            <p className="text-sm text-stone-500">Loading comments...</p>
+            <p className="text-sm text-[#8A7860]">Loading comments...</p>
           ) : comments.length === 0 ? (
-            <p className="text-sm text-stone-500">No comments yet.</p>
+            <p className="text-sm text-[#B3A17E]">No comments yet.</p>
           ) : (
             comments.map((comment) => (
-              <div key={comment.id} className="bg-stone-50 rounded-md p-3">
+              <div
+                key={comment.id}
+                className="bg-[#FFFDF8] border border-[#F0E5CE] rounded-xl p-3"
+              >
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-semibold text-stone-700">
+                  <span className="text-xs font-semibold text-clay-700">
                     {comment.user_name}
                   </span>
                   {comment.user_id === currentUserId && (
                     <button
                       onClick={() => handleDeleteComment(comment.id)}
-                      className="text-xs text-red-700 hover:text-red-900"
+                      className="text-xs text-[#B25B4A] hover:text-[#8C4436]"
                     >
                       Delete
                     </button>
                   )}
                 </div>
-                <p className="text-sm text-stone-800">{comment.content}</p>
+                <p className="text-sm text-clay-700">{comment.content}</p>
               </div>
             ))
           )}
         </div>
 
-        <form onSubmit={handleAddComment} className="p-4 border-t border-stone-200 flex gap-2">
+        <form
+          onSubmit={handleAddComment}
+          className="p-4 border-t border-[#E4D3B0] flex items-center bg-[#FFFDF8] rounded-b-2xl gap-2"
+        >
           <input
             type="text"
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             placeholder="Add a comment..."
-            className="flex-1 border border-stone-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-700"
+            className="flex-1 border border-[#DDCBA8] rounded-full px-4 py-2 text-sm bg-cream focus:outline-none"
           />
           <button
             type="submit"
-            className="bg-green-800 hover:bg-green-900 text-white text-sm font-medium px-4 py-2 rounded-md transition"
+            className="bg-clay-600 hover:bg-[#2C3E3A] text-cream text-sm font-medium px-4 py-2 rounded-full transition"
           >
             Post
           </button>

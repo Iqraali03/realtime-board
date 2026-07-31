@@ -7,6 +7,7 @@ function BoardList() {
   const [boards, setBoards] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newBoardName, setNewBoardName] = useState('');
+  const [creating, setCreating] = useState(false);
   const [editingBoardId, setEditingBoardId] = useState(null);
   const [editName, setEditName] = useState('');
   const navigate = useNavigate();
@@ -42,6 +43,7 @@ function BoardList() {
       );
       setBoards([res.data.board, ...boards]);
       setNewBoardName('');
+      setCreating(false);
     } catch (err) {
       console.error('Failed to create board');
     }
@@ -90,30 +92,50 @@ function BoardList() {
     }
   };
 
-  if (loading) return <p className="text-stone-600">Loading boards...</p>;
-   
+  if (loading) return <p className="text-[#8A7860]">Loading boards...</p>;
+
   return (
     <div>
       <PendingInvites onResponded={fetchBoards} />
-      <form onSubmit={handleCreateBoard} className="flex gap-2 mb-6">
-        <input
-          type="text"
-          value={newBoardName}
-          onChange={(e) => setNewBoardName(e.target.value)}
-          placeholder="New board name"
-          required
-          className="flex-1 border border-stone-300 rounded-md px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-green-700"
-        />
-        <button
-          type="submit"
-          className="bg-green-800 hover:bg-green-900 text-white font-medium px-4 py-2 rounded-md transition"
-        >
-          Create Board
-        </button>
-      </form>
+
+      <div className="flex justify-end mb-6">
+        {creating ? (
+          <form
+            onSubmit={handleCreateBoard}
+            className="flex items-center bg-[#FFFDF8] border border-[#DDCBA8] rounded-full pl-5 pr-1.5 py-1.5 shadow-sm w-full max-w-sm transition-all"
+          >
+            <input
+              type="text"
+              value={newBoardName}
+              onChange={(e) => setNewBoardName(e.target.value)}
+              placeholder="Name your new board..."
+              autoFocus
+              required
+              className="flex-1 bg-transparent border-none outline-none text-sm text-clay-700"
+              onBlur={() => {
+                if (!newBoardName) setCreating(false);
+              }}
+            />
+            <button
+              type="submit"
+              className="bg-clay-600 hover:bg-[#2C3E3A] text-cream text-sm font-medium px-4 py-2 rounded-full transition"
+            >
+              Create
+            </button>
+          </form>
+        ) : (
+          <button
+            onClick={() => setCreating(true)}
+            className="w-10 h-10 rounded-full bg-clay-600 hover:bg-[#2C3E3A] text-cream text-xl flex items-center justify-center transition"
+            aria-label="Create new board"
+          >
+            +
+          </button>
+        )}
+      </div>
 
       {boards.length === 0 ? (
-        <p className="text-stone-500">No boards yet. Create one to get started!</p>
+        <p className="text-[#B3A17E]">No boards yet. Click + to create one.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {boards.map((board) => {
@@ -121,7 +143,7 @@ function BoardList() {
             return (
               <div
                 key={board.id}
-                className="bg-white border border-stone-200 rounded-lg p-4 hover:shadow-md transition"
+                className="bg-[#FFFDF8] border border-[#F0E5CE] rounded-2xl p-4 shadow-sm hover:shadow-md transition"
               >
                 {editingBoardId === board.id ? (
                   <div className="flex flex-col gap-2 mb-2">
@@ -130,18 +152,18 @@ function BoardList() {
                       value={editName}
                       onChange={(e) => setEditName(e.target.value)}
                       autoFocus
-                      className="border border-stone-300 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-green-700"
+                      className="border border-[#DDCBA8] rounded-md px-2 py-1 text-sm bg-cream focus:outline-none"
                     />
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleRename(board.id)}
-                        className="text-xs bg-green-800 hover:bg-green-900 text-white px-2 py-1 rounded-md"
+                        className="text-xs bg-clay-600 hover:bg-[#2C3E3A] text-cream px-3 py-1 rounded-full"
                       >
                         Save
                       </button>
                       <button
                         onClick={() => setEditingBoardId(null)}
-                        className="text-xs text-stone-500"
+                        className="text-xs text-[#8A7860]"
                       >
                         Cancel
                       </button>
@@ -150,12 +172,18 @@ function BoardList() {
                 ) : (
                   <div
                     onClick={() => navigate(`/board/${board.id}`)}
-                    className="cursor-pointer mb-2"
+                    className="cursor-pointer mb-3"
                   >
-                    <p className="font-semibold text-stone-800">{board.name}</p>
-                    {isOwner && (
-                      <span className="text-xs text-green-700">Owner</span>
-                    )}
+                    <p className="font-serif text-lg text-clay-700 mb-1">{board.name}</p>
+                    <span
+                      className={`text-xs px-2.5 py-1 rounded-full ${
+                        isOwner
+                          ? 'bg-[#D9E3DC] text-[#2C3E3A]'
+                          : 'bg-[#EFD9B8] text-[#7A4E1D]'
+                      }`}
+                    >
+                      {isOwner ? 'Owner' : 'Member'}
+                    </span>
                   </div>
                 )}
 
@@ -167,13 +195,13 @@ function BoardList() {
                           setEditingBoardId(board.id);
                           setEditName(board.name);
                         }}
-                        className="text-stone-500 hover:text-stone-700"
+                        className="text-[#8A7860] hover:text-clay-700"
                       >
                         Rename
                       </button>
                       <button
                         onClick={() => handleDelete(board.id)}
-                        className="text-red-700 hover:text-red-900"
+                        className="text-[#B25B4A] hover:text-[#8C4436]"
                       >
                         Delete
                       </button>
@@ -181,7 +209,7 @@ function BoardList() {
                   ) : (
                     <button
                       onClick={() => handleLeave(board.id)}
-                      className="text-red-700 hover:text-red-900"
+                      className="text-[#B25B4A] hover:text-[#8C4436]"
                     >
                       Leave
                     </button>

@@ -139,11 +139,14 @@ router.get('/:id', async (req, res) => {
       [id]
     );
     const cards = await pool.query(
-      `SELECT c.* FROM cards c
-       JOIN columns col ON c.column_id = col.id
-       WHERE col.board_id = $1
-       ORDER BY c.position`,
-      [id]
+      `SELECT c.*, COUNT(co.id)::int as comment_count
+      FROM cards c
+      JOIN columns col ON c.column_id = col.id
+      LEFT JOIN comments co ON co.card_id = c.id
+      WHERE col.board_id = $1
+      GROUP BY c.id
+      ORDER BY c.position`,
+     [id]
     );
 
     res.json({

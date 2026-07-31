@@ -28,37 +28,46 @@ function App() {
   if (checkingAuth) return <p className="text-center mt-10 text-stone-600">Loading...</p>;
 
   return (
-    <div className="min-h-screen bg-stone-100">
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold text-green-900">Board</h1>
+    <div
+      className="min-h-screen"
+      style={{
+        backgroundColor: '#FBF4E8',
+        backgroundImage: 'radial-gradient(#DDCBA8 1px, transparent 1px)',
+        backgroundSize: '18px 18px',
+      }}
+    >
+      <div className="max-w-6xl mx-auto px-6 py-10">
+        <div className="flex items-center justify-between mb-2">
+          <h1 className="font-serif text-3xl font-medium text-clay-700">Board</h1>
           {user && (
             <button
               onClick={handleLogout}
-              className="bg-stone-200 hover:bg-stone-300 text-stone-800 px-4 py-2 rounded-md text-sm font-medium transition"
+              className="bg-clay-100 hover:bg-[#D9C6A3] text-[#5B4A32] border border-[#D9C6A3] text-sm font-medium px-4 py-2 rounded-full transition"
             >
               Logout
             </button>
           )}
         </div>
+        {user && (
+          <p className="text-sm text-[#8A7860] mb-6">This is {user.name}'s space</p>
+        )}
 
         {user ? (
           <Routes>
             <Route path="/" element={<BoardList />} />
             <Route path="/board/:id" element={<BoardDetail />} />
-            <Route path="*" element={<p className="text-stone-500">Page not found. <a href="/" className="text-green-800 underline">Go home</a></p>} />
           </Routes>
         ) : showSignup ? (
           <Signup onSignup={setUser} switchToLogin={() => setShowSignup(false)} />
         ) : (
           <div>
             <Login onLogin={setUser} />
-            <p className="text-center mt-4 text-sm text-stone-600">
+            <p className="text-center mt-4 text-sm text-[#8A7860]">
               Don't have an account?{' '}
               <button
                 type="button"
                 onClick={() => setShowSignup(true)}
-                className="text-green-800 font-medium hover:underline"
+                className="text-clay-600 font-medium hover:underline"
               >
                 Sign Up
               </button>
